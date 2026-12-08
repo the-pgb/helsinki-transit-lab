@@ -8,9 +8,12 @@ A live, map-led view of Helsinki's public transport, in one file: `index.html`. 
 
 ## How the code is laid out
 
-- `index.html` holds the CSS, the markup and all the JavaScript.
-- The JavaScript is minified onto one long line. Format a copy to read it. Do not reformat the file in a commit unless a task asks for it.
-- Each view registers itself with `registerView({...})`. The "How it's built" drawer in the page describes the view contract.
+- `index.html`: the CSS and the markup.
+- `app.js`: all the behaviour. It was rebuilt from a minified bundle, so most names are still single letters. Section notes (`// ---- ...`) mark the main parts. Rename things as you work on them.
+- `routes.js`: route geometry for every line, from HSL open data. Loaded before `app.js`.
+- `vendor/mqtt.min.js`: the MQTT library (mqtt.js 5.10.1, MIT licence) for the live feed. Kept in the repo rather than loaded from a CDN.
+- Each view registers itself in `app.js` with an object like `{ id, name, group, mount, update, draw }`. The "How it's built" drawer in the page describes the view contract.
+- After any change, check every view (Control room, Light trails, Pulse, Tour) on desktop and at phone width.
 
 ## Rules
 

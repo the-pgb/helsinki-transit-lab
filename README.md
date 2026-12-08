@@ -7,4 +7,4 @@ A live, map-led view of Helsinki's public transport, built as a single HTML file
 - Route geometry: HSL open data (HSL lines GeoJSON).
 - Street map: CARTO basemaps, © OpenStreetMap contributors, © CARTO.
 
-No build step. Vercel serves `index.html` as a static site.
+No build step. Vercel serves the folder as a static site: `index.html`, `app.js`, `routes.js` and `vendor/`.
