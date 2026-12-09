@@ -23,6 +23,7 @@ A live, map-led view of Helsinki's public transport, in one file: `index.html`. 
 - Credit data sources (HSL, OpenStreetMap, CARTO) wherever the page already does.
 - Never look for or read credentials: no keychain queries, tokens, SSH keys or saved passwords. If a step seems to need them, stop and say so.
 - Do not push or merge. Work on a branch and write a report. Pushing happens after review.
+- Exception: Claude (Claude Code or the Claude app) builds, checks and pushes directly. See `CLAUDE.md`.
 
 ## Tasks
 
