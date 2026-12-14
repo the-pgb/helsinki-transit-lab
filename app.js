@@ -8,6 +8,8 @@
 (() => {
   "use strict";
   const HFP_TOPIC = "/hfp/v2/journey/ongoing/vp/#";
+  // PAU-15: honour the system "reduce motion" setting in canvas animations.
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   // Route geometry (routes.js) and map projection.
   const t = window.HTL_ROUTES,
     e = 1162,
@@ -1761,8 +1763,10 @@
       const i = performance.now(),
         n = Math.min(0.1, (i - this.last) / 1e3);
       ((this.last = i), (this.phase += (n * this.bpm) / 60));
+      // Reduced motion: hold the glow steady and skip the ripple; the ECG still traces the beat.
       const a = this.phase % 1,
-        s = this.env(a),
+        beat = this.env(a),
+        s = reduceMotion.matches ? 0.3 : beat,
         l = 900 * a,
         o = this.off;
       (o.width === W.width && o.height === W.height) ||
@@ -1792,7 +1796,9 @@
       for (const t of u) {
         const e = this.segD[t.i];
         for (let i = 1; i < t.pts.length; i++) {
-          const n = Math.exp(-Math.pow((e[i - 1] - l) / 45, 2)) * (1 - 0.8 * a);
+          const n = reduceMotion.matches
+            ? 0
+            : Math.exp(-Math.pow((e[i - 1] - l) / 45, 2)) * (1 - 0.8 * a);
           n < 0.12 ||
             h[Math.min(3, Math.floor(4 * n))].push(t.pts[i - 1], t.pts[i]);
         }
@@ -1859,7 +1865,7 @@
         (t.strokeStyle = "rgba(255,77,109,0.9)"),
         (t.lineWidth = 1.2),
         t.stroke(),
-        this.ecg.push(s),
+        this.ecg.push(beat),
         this.ecg.length > 260 && this.ecg.shift());
       const M = this.ecgEl && this.ecgEl.getContext("2d");
       if (M) {
@@ -2167,7 +2173,8 @@
     requestAnimationFrame(function t(n) {
       const a = Math.min(0.1, (n - Gt) / 1e3);
       if (((Gt = n), "sim" === j.source ? R.tick(a) : A.tick(n), z)) {
-        const t = r((n - z.t0) / 650, 0, 1),
+        // Reduced motion: camera moves are instant cuts instead of flights.
+        const t = reduceMotion.matches ? 1 : r((n - z.t0) / 650, 0, 1),
           e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         ((q.s = z.from.s + (z.to.s - z.from.s) * e),
           (q.x = z.from.x + (z.to.x - z.from.x) * e),
@@ -2279,7 +2286,8 @@
                 }
               }
             }
-            if (null != Yt.follow && !z) {
+            // Reduced motion: the camera stays put instead of following a vehicle.
+            if (null != Yt.follow && !z && !reduceMotion.matches) {
               const t = V(Yt.follow);
               t &&
                 ((q.x += 0.04 * (J / 2 - t.x * q.s - q.x)),
